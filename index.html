@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Avanzada de Merceología - Protocolo Daniel Rivera</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --danger: #c0392b;
+            --bg: #0d1117;
+            --surface: #161b22;
+            --text: #c9d1d9;
+            --border: #30363d;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #exam-container {
+            background: var(--surface);
+            width: 100%;
+            max-width: 750px;
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        #header {
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        #header h1 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 0;
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #8b949e;
+            margin-top: 10px;
+        }
+
+        progress {
+            width: 100%;
+            height: 4px;
+            accent-color: var(--primary);
+            background: #21262d;
+            border: none;
+            margin: 20px 0;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-card {
+            background: #21262d;
+            border: 1px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary);
+            background: #262c36;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(13, 17, 23, 0.98);
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .overlay h2 { color: var(--danger); font-size: 3rem; }
+
+        #victory-screen {
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div id="exam-container">
+    <div id="header">
+        <h1>Hecho por Daniel Rivera</h1>
+        <div class="meta">
+            <span>MÓDULO: MERCEOLOGÍA APLICADA</span>
+            <span>ESTADO: CRÍTICO (0 ERRORES)</span>
+        </div>
+    </div>
+
+    <div id="quiz-flow">
+        <div class="meta">
+            <span>REACTIVO <span id="current-idx">1</span> / 20</span>
+        </div>
+        <progress id="progress" value="1" max="20"></progress>
+        <h2 id="question-text">Identificando base de datos...</h2>
+        <div id="options-container" class="options-grid"></div>
+    </div>
+
+    <div id="victory-screen">
+        <h2 style="color: var(--primary)">CERTIFICACIÓN EXITOSA</h2>
+        <p>Se ha validado el conocimiento integral del programa de Merceología.</p>
+        <div style="margin: 40px 0; padding: 20px; border: 1px dashed var(--primary); border-radius: 8px;">
+            <p style="font-style: italic; color: #8b949e;">"La clasificación correcta es el pilar del comercio legítimo."</p>
+        </div>
+        <button onclick="location.reload()" style="background: var(--primary); color: white; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-weight: bold;">REINICIAR PROTOCOLO</button>
+    </div>
+</div>
+
+<div id="error-overlay" class="overlay">
+    <h2>SISTEMA BLOQUEADO</h2>
+    <p>Inconsistencia detectada. Reiniciando por orden de Daniel Rivera...</p>
+</div>
+
+<script>
+    const database = [
+        {
+            q: "¿Cómo se define la Ciencia dentro del marco de la organización del conocimiento?",
+            a: [
+                "Como una disciplina orientada a clasificar y organizar el conocimiento comprobable.",
+                "Como un conjunto de entes abstractos fundamentados en sistemas ideales.",
+                "Como el método para detallar las propiedades químicas de una materia prima.",
+                "Como la explicación empírica de los fenómenos de la naturaleza sin método."
+            ]
+        },
+        {
+            q: "Las ciencias formales se distinguen de otras ramas por:",
+            a: [
+                "Enfocarse en la forma y no en el contenido, utilizando razonamiento lógico y deductivo.",
+                "Estudiar la organización de las sociedades y sus relaciones económicas.",
+                "Derivar teorías comprobadas en leyes naturales físicas y biológicas.",
+                "Basarse en la percepción interna de la conducta humana."
+            ]
+        },
+        {
+            q: "Analice la diferencia entre Lógica y Matemáticas como disciplinas formales:",
+            a: [
+                "La Lógica analiza las formas correctas del razonamiento; las Matemáticas estudian números, cantidades y estructuras.",
+                "La Lógica estudia entes abstractos; las Matemáticas estudian la composición de la materia.",
+                "La Lógica es una ciencia social; las Matemáticas son una ciencia exacta natural.",
+                "Ambas se enfocan exclusivamente en la distribución y consumo de bienes."
+            ]
+        },
+        {
+            q: "¿Cuál es el objetivo primordial de las Ciencias Naturales?",
+            a: [
+                "La explicación y estudio de los fenómenos de la naturaleza, sus leyes y procesos químicos/biológicos.",
+                "El estudio del comportamiento humano y la organización de las sociedades modernas.",
+                "El análisis de los sistemas ideales mediante el método inductivo.",
+                "La clasificación técnica de las mercancías según su valor de uso."
+            ]
+        },
+        {
+            q: "¿Por qué la Psicología y la Geografía se consideran Ciencias Sociales en este programa?",
+            a: [
+                "La primera por usar percepción interna en la conducta; la segunda por basarse en la percepción externa de hechos físicos.",
+                "Ambas por ser ciencias exactas que derivan en leyes naturales de predicción biológica.",
+                "Por estudiar la composición y transformación de la materia prima industrial.",
+                "Por ser disciplinas que atienden a la forma y no al contenido mediante lógica deductiva."
+            ]
+        },
+        {
+            q: "Definición técnica de Merceología:",
+            a: [
+                "Ciencia que estudia las mercancías en cuanto a su origen, composición, propiedades y clasificación.",
+                "Disciplina cuya función es organizar el conocimiento biológico de los seres vivos.",
+                "Método de investigación para determinar el valor de cambio de un objeto externo.",
+                "Estudio de las leyes naturales que rigen el comportamiento humano en el comercio."
+            ]
+        },
+        {
+            q: "¿Qué justifica la naturaleza dual (Natural y Social) de la Merceología?",
+            a: [
+                "Estudia aspectos naturales como la composición física/química y aspectos sociales como la producción y valor económico.",
+                "Utiliza la biología para el origen animal y las matemáticas para el cálculo de aranceles.",
+                "Se fundamenta en la ontología del ser y en la sociología del consumo masivo.",
+                "Atiende a la forma de la mercancía mediante el razonamiento lógico-deductivo."
+            ]
+        },
+        {
+            q: "¿Cuál es el objeto de estudio fundamental de la Merceología?",
+            a: [
+                "La mercancía, su clasificación, sus propiedades y el uso de los productos.",
+                "La transformación de la materia prima en entes abstractos de consumo.",
+                "La organización de las sociedades a través del intercambio de bienes.",
+                "El estudio de los procesos biológicos de los seres vivos industriales."
+            ]
+        },
+        {
+            q: "Identifique la definición de Merceología propuesta por Ottilia de Marco:",
+            a: [
+                "Ciencia que estudia las mercancías desde su naturaleza, propiedades, origen y aplicación comercial.",
+                "Ciencia del conocimiento de las mercancías objeto del comercio internacional.",
+                "Disciplina que analiza la mercancía como objeto externo que satisface necesidades humanas.",
+                "Estudio de la estructura material y función dentro del comercio transnacional."
+            ]
+        },
+        {
+            q: "¿Qué elementos prioriza Alejandra Céspedes en su concepto merceológico?",
+            a: [
+                "La estructura, composición y función de las mercancías dentro del comercio.",
+                "El origen animal, vegetal o mineral y su correcta identificación arancelaria.",
+                "El valor de uso y valor de cambio frente a la economía política.",
+                "La naturaleza biográfica de la materia prima y su marca de origen."
+            ]
+        },
+        {
+            q: "Según el análisis de Karl Marx, la mercancía se define como:",
+            a: [
+                "Un objeto externo que satisface necesidades humanas y posee valor de uso y de cambio.",
+                "Una materia prima que posee una marca que permite identificar su origen.",
+                "El resultado de la transformación biológica orientada a la clasificación técnica.",
+                "Un sistema ideal de razonamiento lógico aplicado al consumo de bienes."
+            ]
+        },
+        {
+            q: "Reinaldo Monge define la disciplina merceológica como aquella que analiza:",
+            a: [
+                "El origen, naturaleza química, grado de elaboración, transformación y uso de estilo para su identificación.",
+                "La aplicación comercial de la naturaleza y propiedades de la materia prima.",
+                "El impacto social de la producción y el intercambio de bienes de consumo.",
+                "La organización de las sociedades a través de la distribución de bienes biológicos."
+            ]
+        },
+        {
+            q: "Diferencia fundamental entre los enfoques de Marx y Monge:",
+            a: [
+                "Marx se centra en el valor económico y social; Monge en la correcta identificación y clasificación.",
+                "Marx resalta las propiedades físicas y comerciales; Monge el uso de entes abstractos.",
+                "Marx se enfoca en la materia prima industrial; Monge en la aplicación de las ciencias naturales.",
+                "No existe diferencia; ambos consideran el valor de cambio como eje primordial."
+            ]
+        },
+        {
+            q: "¿En qué consiste la descripción merceológica?",
+            a: [
+                "En el análisis de una mercancía considerando características físicas, químicas, técnicas y comerciales para su clasificación.",
+                "En un método detallado para explicar fenómenos naturales y procesos biológicos.",
+                "En el estudio del comportamiento de la sociedad ante la transformación de la materia.",
+                "En la organización del conocimiento comprobable aplicado a los seres vivos."
+            ]
+        },
+        {
+            q: "¿Cuáles son los lineamientos obligatorios de una descripción merceológica profesional?",
+            a: [
+                "Nombre (comercial/técnico), naturaleza, composición, proceso de elaboración, presentación, uso, envase y fracción.",
+                "Marca de origen, valor de cambio, propiedades abstractas y leyes naturales del producto.",
+                "Distribución de bienes, consumo de la sociedad, organización social y leyes físicas.",
+                "Identificación arancelaria, valor de uso, grado de transformación biológica y nombre del fabricante."
+            ]
+        },
+        {
+            q: "¿Qué función cumplen las Ciencias Auxiliares?",
+            a: [
+                "Son disciplinas que apoyan a otra ciencia proporcionando herramientas o conocimientos complementarios.",
+                "Son ciencias formales que estudian el contenido de los entes abstractos y biológicos.",
+                "Son métodos para detallar de manera desordenada las leyes de la naturaleza.",
+                "Son sistemas ideales que reemplazan la función de la ciencia principal."
+            ]
+        },
+        {
+            q: "Indique las ciencias auxiliares de la Merceología citadas en el programa:",
+            a: [
+                "Química, física, biología, economía, tecnología y derecho.",
+                "Sociología, lógica, matemáticas, psicología y ontología.",
+                "Física, química, biología, matemáticas y sociología.",
+                "Tecnología, derecho, economía, lógica y psicología."
+            ]
+        },
+        {
+            q: "En el análisis técnico de la Coca-Cola (600ml), el término 'Naturaleza' se refiere a:",
+            a: [
+                "Producto industrial elaborado.",
+                "Bebida carbonatada no alcohólica.",
+                "Botella de plástico PET con etiqueta impresa.",
+                "Consumo humano como bebida refrescante."
+            ]
+        },
+        {
+            q: "La composición química detallada de una bebida carbonatada (Coca-Cola) incluye:",
+            a: [
+                "Agua carbonatada, azúcares, colorantes, ácido fosfórico, saborizantes y cafeína.",
+                "Jarabe de maíz, agua destilada, plástico PET, gas carbónico y conservadores.",
+                "Mezcla de ingredientes, carbonatación y proceso de embotellado industrial.",
+                "Naturaleza biológica del jarabe y valor económico del envase PET."
+            ]
+        },
+        {
+            q: "Al describir una institución educativa, ¿qué elementos validan su estructura física y funcional?",
+            a: [
+                "Instalaciones, laboratorios, mobiliario, iluminación y áreas administrativas.",
+                "El comportamiento de la sociedad estudiantil y la distribución de bienes.",
+                "La transformación de la materia prima en conocimiento lógico-deductivo.",
+                "La naturaleza química de las canchas y el valor de cambio de la cafetería."
+            ]
+        }
+    ];
+
+    let currentQuestion = 0;
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function render() {
+        if (currentQuestion >= database.length) {
+            document.getElementById('quiz-flow').style.display = 'none';
+            document.getElementById('victory-screen').style.display = 'block';
+            return;
+        }
+
+        const data = database[currentQuestion];
+        document.getElementById('current-idx').innerText = currentQuestion + 1;
+        document.getElementById('progress').value = currentQuestion + 1;
+        document.getElementById('question-text').innerText = data.q;
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        // Clonamos y barajamos las opciones
+        const options = shuffle([...data.a]);
+
+        options.forEach(opt => {
+            const card = document.createElement('div');
+            card.className = 'option-card';
+            card.innerText = opt;
+            card.onclick = () => {
+                if (opt === data.a[0]) { // La respuesta correcta siempre es la primera en el objeto original
+                    currentQuestion++;
+                    render();
+                } else {
+                    fail();
+                }
+            };
+            container.appendChild(card);
+        });
+    }
+
+    function fail() {
+        document.getElementById('error-overlay').style.display = 'flex';
+        setTimeout(() => {
+            location.reload();
+        }, 2500);
+    }
+
+    render();
+</script>
+
+</body>
+</html>
